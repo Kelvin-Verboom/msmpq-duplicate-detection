@@ -1,6 +1,6 @@
-# Scalable product duplicate detection with LSH: MSM, MSMP+ and MSMP-q
+# MSMPQ: A scalable product duplicate detection solution using LSH
 
-Individual assignment for the course *Text Mining and Recommender Systems*.
+Individual assignment for the course *Text Mining and Recommender Systems (FEM21037)*.
 
 ## Objective
 
@@ -22,7 +22,7 @@ comparisons.
   words in the title and in the feature values, computes MinHash signatures, and
   uses LSH with *b* bands of *r* rows to find candidate pairs. MSM only compares
   eligible candidate pairs.
-- **MSMP-q** (proposed extension). Identical to MSMP+, except that each model word
+- **MSMPQ** (proposed extension). Identical to MSMP+, except that each model word
   is split into its character q-grams before MinHash (for example `1080p` with q = 3
   becomes `108`, `080`, `80p`). Model words of length at most q are kept as whole
   tokens. Partially matching model words (such as `1080p` and `1080`, or model
@@ -35,6 +35,10 @@ comparisons.
 `data/TVs-all-merged.json`: 1,624 TV listings from Amazon, Newegg, Best Buy and
 TheNerds, grouped by `modelID`. There are 399 duplicate pairs, i.e. a duplicate
 proportion of 399 / 1,317,876 ≈ 0.000303 among all unordered pairs.
+
+The data set is the "Entity Resolution Data Set" made available by Flavius Frasincar
+(Erasmus University Rotterdam) on his [personal website](https://personal.eur.nl/frasincar/),
+and can be downloaded directly [here](https://personal.eur.nl/frasincar/datasets/TVs-all-merged.zip).
 
 `model_ID` is used **only** to accept bootstrap samples, to score parameter
 settings on the training sample, and to evaluate the out-of-bag test sample. It is
@@ -61,39 +65,49 @@ project_root/
     dupe_detection/
         msm.py                MSM: similarity components, pair tables, clustering, grid search
         msmp_plus.py          MSMP+ model words and MinHash signatures
-        msmpq.py              MSMP-q: q-grams of the MSMP+ model words
+        msmpq.py              MSMPQ: q-grams of the MSMP+ model words
         lsh.py                MinHash and LSH, implemented from scratch
         utils.py              text normalisation helper
 ```
 
-## Installation
+## Reproducing results
 
-Python 3.10 or newer (developed and tested with Python 3.13).
+All commands are run from the project root (the folder that contains this README).
+The code requires Python 3.10 or newer.
+
+**1. Install the dependencies**
 
 ```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-The only external libraries are NumPy, pandas and Matplotlib. MinHash and LSH are
-implemented from scratch; no LSH library is used.
-
-## Running
-
-Run all commands from the project root (the folder that contains this README).
+**2. Run the experiment**
 
 ```bash
 # Full experiment: ten bootstraps
-python -m experiments.experiments
+python -m experiments.experiments --n_bootstraps 10
 
-# One-bootstrap demonstration
+# Quick demonstration: one bootstrap
 python -m experiments.experiments --n_bootstraps 1
+```
 
-# All eight figures, from the latest complete run in experiments/results.csv
+Each run evaluates standard MSM, MSMP+ and MSMPQ (q = 3, 4 and 5) on the same
+bootstrap samples. The bootstrap and LSH seeds are fixed, so a rerun gives the same
+samples and candidate pairs. Every result row is appended to `experiments/results.csv`
+as soon as it is computed, so earlier runs are kept rather than overwritten.
+
+The one-bootstrap demonstration takes about 45 minutes; the full experiment takes
+roughly ten times as long.
+
+**3. Create the figures**
+
+```bash
 python -m experiments.plots
 ```
 
-Approximate runtime of the one-bootstrap demonstration: **[TO BE FILLED IN after
-measuring on my own computer]**. The full experiment takes roughly ten times as long.
+This uses the most recent complete run in `experiments/results.csv` and saves ten
+figures to `experiments/figures/`: four figures comparing MSMP+ with the best MSMPQ
+variant, four figures comparing q = 3, 4 and 5, and two 2x2 overviews.
 
 ## Experimental settings
 
