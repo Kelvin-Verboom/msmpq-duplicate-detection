@@ -1,7 +1,7 @@
 # MSMPQ: A scalable product duplicate detection solution using LSH
 
 Individual assignment for the course *Text Mining and Recommender Systems (FEM21037)*,
-accompanying the paper *Cutting Q(ueue)s: Accelerating Product Duplicate Detection
+accompanying the paper *Cutting the Q(ueue): Accelerating Product Duplicate Detection
 using Q-gram Preselection*.
 
 ## Objective
