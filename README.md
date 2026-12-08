@@ -35,8 +35,7 @@ comparisons, for standard MSM, MSMP+ and the proposed extension MSMPQ.
   tokens. Partially matching model words (such as `1080p` and `1080`, or model
   numbers with a different suffix) therefore still share tokens. q is evaluated
   for 3, 4 and 5. q only changes the LSH input; the q-gram similarity inside MSM is
-  unchanged (q = 3). In the code and in `results.csv` the variants are called
-  `MSMP-q3`, `MSMP-q4` and `MSMP-q5`.
+  unchanged (q = 3).
 
 MinHash uses hash functions of the form h(x) = (a + b·x) mod p, where p is the
 smallest prime larger than the number of rows of the binary matrix. In LSH, the r
@@ -52,7 +51,7 @@ samples and helper functions, but never pair tables or pairwise similarities.
 - **Standard MSM**, per bootstrap: pair table of all eligible training pairs →
   grid search → pair table of all eligible test pairs for the selected gamma and
   alpha → clustering → test scores.
-- **MSMP+ and MSMP-q**, per bootstrap: model-word (or q-gram) representations and
+- **MSMP+ and MSMPQ**, per bootstrap: model-word (or q-gram) representations and
   MinHash signatures of the training and test sample, computed separately and
   reused for every (b, r). Then, per (b, r): LSH on the training signatures →
   unique candidate pairs → webshop and brand restrictions on these candidates only
@@ -204,7 +203,7 @@ All settings are capitalised constants at the top of `experiments/experiments.py
 | MinHash signature length | 1,200 |
 | LSH seed | 88; bootstrap *i* uses seed 88 + *i* for its training and test signatures and for every method |
 | LSH configurations | 14 common (b, r) settings, see below |
-| q (MSMP-q) | 3, 4 and 5 |
+| q (MSMPQ) | 3, 4 and 5 |
 
 Beta is fixed at zero throughout (approved by the professor; in the original MSM
 paper it is tuned to zero in every bootstrap). For every bootstrap, every method
@@ -244,44 +243,30 @@ four LSH representations, the MinHash signatures were computed and the empirical
 fraction of comparisons of each candidate setting was measured. No MSM
 similarities, clustering, parameter tuning, labels or test data were used.
 
-Fraction of comparisons on those 1,027 training listings (526,851 pairs):
+Fraction of comparisons of the 14 selected settings on those 1,027 training
+listings (526,851 pairs):
 
-| (b, r) | threshold ≈ (1/b)^(1/r) | MSMP+ | q = 3 | q = 4 | q = 5 | status |
-|---|---|---|---|---|---|---|
-| (600, 2) | 0.041 | 0.8449 | 0.9585 | 0.8624 | 0.7363 | used |
-| (300, 2) | 0.058 | 0.7920 | 0.9055 | 0.8026 | 0.6653 | removed |
-| (150, 2) | 0.082 | 0.7289 | 0.8297 | 0.6407 | 0.4988 | used |
-| (75, 2) | 0.115 | 0.4712 | 0.7147 | 0.4774 | 0.3257 | used |
-| (400, 3) | 0.136 | 0.4400 | 0.5414 | 0.3217 | 0.3535 | removed |
-| (200, 3) | 0.171 | 0.3181 | 0.3144 | 0.2173 | 0.2770 | used |
-| (100, 3) | 0.215 | 0.1754 | 0.2227 | 0.1254 | 0.1089 | used |
-| (50, 3) | 0.271 | 0.1239 | 0.1388 | 0.0865 | 0.0556 | used |
-| (150, 4) | 0.286 | 0.0773 | 0.0705 | 0.0392 | 0.0404 | used |
-| (75, 4) | 0.340 | 0.0344 | 0.0402 | 0.0195 | 0.0201 | used |
-| (120, 5) | 0.384 | 0.0198 | 0.0151 | 0.0097 | 0.0098 | used |
-| (60, 5) | 0.441 | 0.0077 | 0.0094 | 0.0046 | 0.0036 | used |
-| (100, 6) | 0.464 | 0.0052 | 0.0045 | 0.0030 | 0.0021 | removed |
-| (150, 7) | 0.489 | 0.0035 | 0.0024 | 0.0016 | 0.0011 | added |
-| (60, 7) | 0.557 | 0.0015 | 0.0014 | 0.0008 | 0.0006 | added |
-| (75, 8) | 0.583 | 0.0009 | 0.0008 | 0.0005 | 0.0003 | removed |
-| (100, 9) | 0.599 | 0.0006 | 0.0006 | 0.0004 | 0.0003 | added |
-| (50, 10) | 0.676 | 0.0002 | 0.0003 | 0.0002 | 0.0002 | used |
-| (25, 12) | 0.765 | 0.0001 | 0.0001 | 0.0001 | 0.0001 | removed |
+| (b, r) | threshold ≈ (1/b)^(1/r) | MSMP+ | MSMPQ (q = 3) | MSMPQ (q = 4) | MSMPQ (q = 5) |
+|---|---|---|---|---|---|
+| (600, 2) | 0.041 | 0.8449 | 0.9585 | 0.8624 | 0.7363 |
+| (150, 2) | 0.082 | 0.7289 | 0.8297 | 0.6407 | 0.4988 |
+| (75, 2) | 0.115 | 0.4712 | 0.7147 | 0.4774 | 0.3257 |
+| (200, 3) | 0.171 | 0.3181 | 0.3144 | 0.2173 | 0.2770 |
+| (100, 3) | 0.215 | 0.1754 | 0.2227 | 0.1254 | 0.1089 |
+| (50, 3) | 0.271 | 0.1239 | 0.1388 | 0.0865 | 0.0556 |
+| (150, 4) | 0.286 | 0.0773 | 0.0705 | 0.0392 | 0.0404 |
+| (75, 4) | 0.340 | 0.0344 | 0.0402 | 0.0195 | 0.0201 |
+| (120, 5) | 0.384 | 0.0198 | 0.0151 | 0.0097 | 0.0098 |
+| (60, 5) | 0.441 | 0.0077 | 0.0094 | 0.0046 | 0.0036 |
+| (150, 7) | 0.489 | 0.0035 | 0.0024 | 0.0016 | 0.0011 |
+| (60, 7) | 0.557 | 0.0015 | 0.0014 | 0.0008 | 0.0006 |
+| (100, 9) | 0.599 | 0.0006 | 0.0006 | 0.0004 | 0.0003 |
+| (50, 10) | 0.676 | 0.0002 | 0.0003 | 0.0002 | 0.0002 |
 
-Reasoning:
-
-- (300, 2) and (400, 3) were redundant: they fall between, or almost on top of,
-  neighbouring settings in the high-fraction region, where pair completeness is
-  already close to its maximum.
-- (100, 6) almost coincided with (60, 5), and (75, 8) left a gap between 0.0009 and
-  0.0052. They were replaced by (150, 7), (60, 7) and (100, 9), so that the low
-  region, which matters most for PQ and F1\*, has roughly log-evenly spaced points
-  (each about 2-3 times the previous one).
-- (25, 12) produced about 53 training candidate pairs (fewer than the ~156
-  training duplicate pairs) and only ~18 test candidates; it was nearly identical
-  to (50, 10) and would give very noisy estimates.
-- The signature length of 1,200 is needed for (600, 2), the setting closest to
-  all pairs; computing the signatures takes well under a second.
+The settings were chosen so that the low region, which matters most for PQ and
+F1\*, has roughly log-evenly spaced points (each about 2-3 times the previous one).
+The signature length of 1,200 is needed for (600, 2), the setting closest to all
+pairs; computing the signatures takes well under a second.
 
 The final 14 settings cover the fraction of comparisons from about 0.0002 to 0.85
 (0.74 to 0.96 at the top, depending on the representation) and are used for all
@@ -294,8 +279,8 @@ bootstraps and all LSH-based methods.
 an interrupted run keeps its completed rows. Every run gets a timestamp `run_id`
 (YYYYMMDD-HHMMSS) and is appended, so several runs coexist in one file.
 
-Columns: `run_id`, `design_version`, `method` (MSM, MSMP+, MSMP-q3, MSMP-q4,
-MSMP-q5), `q`, `bootstrap` (starting at 0), run configuration (`n_bootstraps`,
+Columns: `run_id`, `design_version`, `method` (MSM, MSMP+ or MSMPQ), `q` (the
+q-gram size of MSMPQ), `bootstrap` (starting at 0), run configuration (`n_bootstraps`,
 `bootstrap_seed`, `lsh_seed`, `n_hashes`, `lsh_settings`, `q_values`,
 `duplicate_tolerance`, `original_duplicate_proportion`), `b`, `r`, `threshold`,
 `n_train`, `n_test`, `train_duplicate_proportion`, `test_duplicate_proportion`,
@@ -311,7 +296,7 @@ experiment stops with an error rather than mixing designs; move that file away f
 `python -m experiments.plots` automatically uses the **most recent complete run**.
 A run is complete if it has the requested number of distinct bootstraps, a
 standard MSM row for every bootstrap, and exactly one row for every bootstrap and
-LSH configuration for MSMP+ and for MSMP-q with q = 3, 4 and 5, with no missing or
+LSH configuration for MSMP+ and for MSMPQ with q = 3, 4 and 5, with no missing or
 duplicated rows and the current `design_version`. Incomplete runs are skipped with
 a message; runs are never combined, and the latest run is not chosen per method.
 The script prints the selected run ID and its number of bootstraps.
@@ -323,7 +308,7 @@ demonstration rows from the CSV (or keep the demonstration in a separate copy).
 
 ### Best q
 
-The main figures show the MSMP-q variant with the highest **average test F1**,
+The main figures show the MSMPQ variant with the highest **average test F1**,
 taken over all bootstraps and all LSH configurations of the selected run (equal
 weight per bootstrap and configuration; ties go to the smaller q). This is a
 descriptive comparison of the evaluated test results: q was not selected on
@@ -334,9 +319,9 @@ CSV and in the sensitivity analysis.
 
 All figures are PNG files at 300 DPI in `experiments/figures/`:
 
-- Main figures (MSMP+ and the best MSMP-q variant):
+- Main figures (MSMP+ and the best MSMPQ variant):
   `pair_completeness.png`, `pair_quality.png`, `f1_star.png`, `f1_score.png`.
-- Sensitivity analysis (MSMP-q with q = 3, 4, 5; appendix):
+- Sensitivity analysis (MSMPQ with q = 3, 4, 5; appendix):
   `q_sensitivity_pair_completeness.png`, `q_sensitivity_pair_quality.png`,
   `q_sensitivity_f1_star.png`, `q_sensitivity_f1_score.png`.
 - 2x2 overviews of the four metrics (PQ and PC on top, F1\* and F1 below):
